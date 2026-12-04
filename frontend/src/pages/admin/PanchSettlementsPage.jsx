@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { FiPlus, FiEdit2, FiTrash2, FiBook, FiLink } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiBook } from 'react-icons/fi';
 import { panchSettlementAPI } from '../../services/api';
 import { useForm, useFieldArray } from 'react-hook-form';
 import DataTable from '../../components/common/DataTable';

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
 import supabase from '../config/supabase.js';
+import { assertSafeDatabaseWrite } from '../utils/databaseSafety.js';
 
 dotenv.config();
 
@@ -11,6 +12,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const seedSupabase = async () => {
+  assertSafeDatabaseWrite('Supabase census seed');
+  const updateExistingSeedData = process.env.UPDATE_EXISTING_SEED_DATA === 'true';
   console.log('🌱 Starting Fast Batch Supabase Seed & Census Import...');
 
   if (!supabase) {
@@ -73,7 +76,7 @@ const seedSupabase = async () => {
     ];
 
     for (const role of rolesData) {
-      await supabase.from('roles').upsert(role, { onConflict: 'name' });
+      await supabase.from('roles').upsert(role, { onConflict: 'name', ignoreDuplicates: true });
     }
     console.log('   ✅ Roles upserted.');
 
@@ -122,15 +125,26 @@ const seedSupabase = async () => {
     const adminEmail = process.env.SUPER_ADMIN_EMAIL || 'shriseervisamajkonda@gmail.com';
     const adminPhone = process.env.SUPER_ADMIN_PHONE || '9981644585';
 
-    await supabase.from('users').upsert({
-      name: 'Super Admin (श्री सीरवी समाज कोणदा)',
-      email: adminEmail,
-      phone: adminPhone,
-      password_hash: adminPasswordHash,
-      role: 'developer',
-      is_active: true,
-    }, { onConflict: 'phone' });
-    console.log(`   ✅ Master Super Admin created (${adminEmail} | ${adminPassword})`);
+    const { data: existingAdmin } = await supabase
+      .from('users')
+      .select('id')
+      .eq('phone', adminPhone)
+      .maybeSingle();
+
+    if (!existingAdmin) {
+      await supabase.from('users').insert({
+        name: 'Super Admin (श्री सीरवी समाज कोणदा)',
+        email: adminEmail,
+        phone: adminPhone,
+        password_hash: adminPasswordHash,
+        role: 'developer',
+        is_active: true,
+        must_change_password: true,
+      });
+      console.log(`   ✅ Master Super Admin created (${adminEmail}).`);
+    } else {
+      console.log('   ℹ️ Master Super Admin already exists; credentials were not changed.');
+    }
 
     // 4. Parse CSV & Bulk Insert
     console.log('4️⃣ Parsing Census CSV...');
@@ -179,11 +193,15 @@ const seedSupabase = async () => {
 
       const famObj = familiesMap.get(panchayat_family_id);
       const isHeadBool = is_head.trim().toUpperCase() === 'TRUE';
+      const nameParts = name_hi.trim().split(/\s+/);
+      const parsedLastName = nameParts.length > 1 ? nameParts.pop() : gotra.trim();
+      const parsedFirstName = nameParts.join(' ') || name_hi.trim();
 
       const memberObj = {
         member_number: parseInt(member_number, 10) || (famObj.members.length + 1),
-        first_name: name_hi.trim(),
-        full_name: `${name_hi.trim()} (${relative_relation_type.trim()} ${relative_name.trim()})`,
+        first_name: parsedFirstName,
+        last_name: parsedLastName,
+        full_name: `${parsedFirstName} ${parsedLastName}`.trim(),
         relative_relation_type: relative_relation_type.trim().toLowerCase() === 'husband' ? 'husband' : 'father',
         relative_name: relative_name.trim(),
         relation_to_head: isHeadBool ? 'self' : (relative_relation_type.trim().toLowerCase() === 'husband' ? 'spouse' : 'other'),
@@ -232,26 +250,43 @@ const seedSupabase = async () => {
 
     // Upsert families in chunks of 50
     const chunkSize = 50;
-    const insertedFamilies = [];
+    const synchronizedFamilies = [];
     for (let i = 0; i < familiesToUpsert.length; i += chunkSize) {
       const chunk = familiesToUpsert.slice(i, i + chunkSize);
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('families')
-        .upsert(chunk, { onConflict: 'panchayat_family_id' })
-        .select('id, panchayat_family_id');
+        .upsert(chunk, {
+          onConflict: 'panchayat_family_id',
+          ignoreDuplicates: !updateExistingSeedData,
+        });
 
       if (error) {
         console.error('Error inserting families chunk:', error.message);
-      } else if (data) {
-        insertedFamilies.push(...data);
       }
     }
 
-    console.log(`   ✅ ${insertedFamilies.length} Families synchronized in database.`);
+    // Read IDs after the insert so both newly added and pre-existing families
+    // can be mapped without modifying pre-existing family records.
+    for (let i = 0; i < familiesToUpsert.length; i += chunkSize) {
+      const familyIds = familiesToUpsert
+        .slice(i, i + chunkSize)
+        .map((family) => family.panchayat_family_id);
+      const { data, error } = await supabase
+        .from('families')
+        .select('id, panchayat_family_id')
+        .in('panchayat_family_id', familyIds);
+      if (error) {
+        console.error('Error reading synchronized families:', error.message);
+      } else if (data) {
+        synchronizedFamilies.push(...data);
+      }
+    }
+
+    console.log(`   ✅ ${synchronizedFamilies.length} Families available in database.`);
 
     // Map panchayat_family_id to UUID
     const familyUuidMap = new Map();
-    insertedFamilies.forEach(f => familyUuidMap.set(f.panchayat_family_id, f.id));
+    synchronizedFamilies.forEach(f => familyUuidMap.set(f.panchayat_family_id, f.id));
 
     // Prepare Members Bulk Array
     const membersToInsert = [];
@@ -264,6 +299,7 @@ const seedSupabase = async () => {
           family_id: familyUuid,
           member_number: m.member_number,
           first_name: m.first_name,
+          last_name: m.last_name,
           full_name: m.full_name,
           relation_to_head: m.relation_to_head,
           relative_relation_type: m.relative_relation_type,
@@ -281,14 +317,17 @@ const seedSupabase = async () => {
       }
     }
 
-    console.log(`   📊 Inserting ${membersToInsert.length} members in batch chunks...`);
-    // Clear old members first
-    await supabase.from('family_members').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    console.log(`   📊 Adding up to ${membersToInsert.length} members in batch chunks...`);
 
     let totalMembersInserted = 0;
     for (let i = 0; i < membersToInsert.length; i += chunkSize) {
       const chunk = membersToInsert.slice(i, i + chunkSize);
-      const { error } = await supabase.from('family_members').insert(chunk);
+      const { error } = await supabase
+        .from('family_members')
+        .upsert(chunk, {
+          onConflict: 'family_id,member_number',
+          ignoreDuplicates: !updateExistingSeedData,
+        });
       if (error) {
         console.error('Error inserting members chunk:', error.message);
       } else {
@@ -297,8 +336,8 @@ const seedSupabase = async () => {
     }
 
     console.log(`\n🎉 Census Import Summary:`);
-    console.log(`   ✅ Total Families: ${insertedFamilies.length}`);
-    console.log(`   ✅ Total Members Inserted: ${totalMembersInserted}`);
+    console.log(`   ✅ Total Families Available: ${synchronizedFamilies.length}`);
+    console.log(`   ✅ Total Member Rows Processed: ${totalMembersInserted}`);
     console.log(`\n🎉 Supabase Database is 100% Seeded and Live!`);
     process.exit(0);
   } catch (err) {

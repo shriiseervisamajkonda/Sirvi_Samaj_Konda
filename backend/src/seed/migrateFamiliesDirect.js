@@ -1,4 +1,8 @@
 import https from 'https';
+import dotenv from 'dotenv';
+import { assertSafeDatabaseWrite } from '../utils/databaseSafety.js';
+
+dotenv.config();
 
 const GOTRA_MAP = {
   chouhan: 'चौहान',
@@ -20,8 +24,10 @@ const GOTRA_MAP = {
   hammad: 'हम्माद',
 };
 
-const SUPABASE_URL = 'trdfvbtpnfvcojrvdgml.supabase.co';
-const SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRyZGZ2YnRwbmZ2Y29qcnZkZ21sIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NjcyNTI2MCwiZXhwIjoyMTAyMzAxMjYwfQ.F2KIlzPnuHDRFYB0rE7dSoG4qBcf6CJbkQRHfPuyw2U';
+const SUPABASE_URL = new URL(process.env.SUPABASE_URL || 'https://invalid.local').hostname;
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+
+assertSafeDatabaseWrite('direct family migration');
 
 const fetchAllFamilies = () => {
   return new Promise((resolve, reject) => {

@@ -1,13 +1,10 @@
 import { useState, useMemo } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiHome,
   FiUsers,
   FiUser,
   FiBook,
-  FiBriefcase,
-  FiDroplet,
   FiHeart,
   FiCalendar,
   FiImage,
@@ -23,7 +20,6 @@ import {
   FiShield,
   FiAward,
   FiCompass,
-  FiChevronDown,
   FiLayers,
   FiMessageSquare,
 } from 'react-icons/fi';

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiClock, FiPhone, FiHome, FiUsers, FiShield, FiHeart, FiCheckCircle } from 'react-icons/fi';
+import { FiPhone, FiHome, FiUsers } from 'react-icons/fi';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 
 const DonationsPage = () => {

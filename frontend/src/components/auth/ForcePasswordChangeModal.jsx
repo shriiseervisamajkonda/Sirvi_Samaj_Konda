@@ -5,8 +5,7 @@ import { FiLock, FiShield, FiEye, FiEyeOff, FiCheckCircle } from 'react-icons/fi
 import { useAuth } from '../../context/AuthContext';
 import { authAPI } from '../../services/api';
 import toast from 'react-hot-toast';
-
-const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
+import { PASSWORD_PATTERN, PASSWORD_REQUIREMENTS } from '../../utils/passwordPolicy';
 
 const ForcePasswordChangeModal = () => {
   const { user, updateUser } = useAuth();
@@ -121,7 +120,7 @@ const ForcePasswordChangeModal = () => {
                   id="force-new-password"
                   {...register('newPassword', {
                     required: 'नया पासवर्ड आवश्यक है',
-                    minLength: { value: 4, message: 'कम से कम 4 अक्षर आवश्यक हैं' },
+                    pattern: { value: PASSWORD_PATTERN, message: PASSWORD_REQUIREMENTS },
                     validate: {
                       notSameAsCurrent: (v) =>
                         v !== currentPassword || 'नया पासवर्ड वर्तमान पासवर्ड से अलग होना चाहिए',
@@ -129,7 +128,7 @@ const ForcePasswordChangeModal = () => {
                   })}
                   type={showNewPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  placeholder="कम से कम 4 अक्षर का पासवर्ड"
+                  placeholder="सुरक्षित नया पासवर्ड"
                   className="w-full pl-3.5 pr-10 py-2.5 bg-[#FFF8EC] border border-[#E8DCC8] rounded-xl text-sm text-[#2B211B] focus:outline-none focus:border-[#C85A17] font-medium"
                 />
                 <button
@@ -142,7 +141,7 @@ const ForcePasswordChangeModal = () => {
                 </button>
               </div>
               <p className="text-[11px] text-gray-500 mt-1">
-                नियम: न्यूनतम 4 अक्षर
+                नियम: {PASSWORD_REQUIREMENTS}
               </p>
               {errors.newPassword && (
                 <p className="text-red-600 text-xs mt-1 font-semibold">{errors.newPassword.message}</p>

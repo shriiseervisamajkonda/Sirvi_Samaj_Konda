@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FiSave, FiSettings, FiImage, FiShare2, FiCheckCircle } from 'react-icons/fi';
+import { FiSave, FiSettings, FiImage, FiShare2 } from 'react-icons/fi';
 import { FaWhatsapp, FaFacebook, FaInstagram, FaYoutube, FaTwitter } from 'react-icons/fa';
 import { useForm } from 'react-hook-form';
 import { settingsAPI } from '../../services/api';

@@ -11,10 +11,9 @@ import { protect, authorize, optionalAuth } from '../middleware/auth.js';
 const router = express.Router();
 
 router.post('/', optionalAuth, createContact);
-router.get('/', optionalAuth, getContacts);
-router.get('/:id', optionalAuth, getContactById);
-
 router.use(protect);
+router.get('/', authorize('developer', 'super_admin', 'admin'), getContacts);
+router.get('/:id', authorize('developer', 'super_admin', 'admin'), getContactById);
 router.put('/:id', authorize('developer', 'super_admin', 'admin'), updateContact);
 router.delete('/:id', authorize('developer', 'super_admin', 'admin'), deleteContact);
 

@@ -14,8 +14,11 @@ const createTransporter = () => {
 
 export const sendEmail = async ({ to, subject, html }) => {
   const transporter = createTransporter();
-  
+
   if (!transporter || !process.env.SMTP_USER || process.env.SMTP_USER.includes('your_email') || process.env.SMTP_USER === '') {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('SMTP is not configured');
+    }
     console.log(`\n--- [EMAIL IN DEVELOPMENT MODE] ---`);
     console.log(`To: ${to}`);
     console.log(`Subject: ${subject}`);
@@ -33,7 +36,10 @@ export const sendEmail = async ({ to, subject, html }) => {
     });
     return info;
   } catch (error) {
-    console.error('SMTP sending error, falling back to console log:', error.message);
+    if (process.env.NODE_ENV === 'production') {
+      throw error;
+    }
+    console.error('SMTP sending error, falling back to development console:', error.message);
     console.log(`\n--- [EMAIL IN DEVELOPMENT MODE (FALLBACK)] ---`);
     console.log(`To: ${to}`);
     console.log(`Subject: ${subject}`);
@@ -59,7 +65,8 @@ export const sendVerificationEmail = async (user, token) => {
 };
 
 export const sendPasswordResetEmail = async (user, token) => {
-  const url = `${process.env.CLIENT_URL}/reset-password?token=${token}`;
+  const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+  const url = `${clientUrl}/reset-password/${encodeURIComponent(token)}`;
   return sendEmail({
     to: user.email,
     subject: 'Password Reset - Shri Seervi Samaj Konda',

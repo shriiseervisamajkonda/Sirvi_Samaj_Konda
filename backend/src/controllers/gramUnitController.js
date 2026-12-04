@@ -49,7 +49,10 @@ export const getGramUnitPublicDetails = asyncHandler(async (_req, res) => {
 });
 
 export const getGramUnits = unitBase.getAll;
+export const getGramUnitById = unitBase.getOne;
+export const createGramUnit = unitBase.create;
 export const updateGramUnit = unitBase.update;
+export const deleteGramUnit = unitBase.remove;
 
 export const getGramUnitMembers = memberBase.getAll;
 export const getGramUnitMemberById = memberBase.getOne;

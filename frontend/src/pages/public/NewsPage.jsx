@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiFileText, FiSearch, FiCalendar, FiTag, FiX, FiArrowRight, FiClock } from 'react-icons/fi';
+import { FiFileText, FiSearch, FiCalendar, FiX, FiArrowRight } from 'react-icons/fi';
 import { newsAPI } from '../../services/api';
 import { SkeletonCardGrid } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
@@ -141,7 +141,8 @@ const NewsPage = () => {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {news.map((item, i) => {
                 const imgSrc = getNewsImage(item);
-                const d = new Date(item.created_at || item.createdAt || item.publishedAt || Date.now());
+                const dateValue = item.created_at || item.createdAt || item.publishedAt;
+                const d = dateValue ? new Date(dateValue) : null;
 
                 return (
                   <motion.article
@@ -177,7 +178,7 @@ const NewsPage = () => {
                       <div className="absolute bottom-3 left-4 text-white text-xs font-semibold flex items-center gap-1.5 drop-shadow-md">
                         <FiCalendar className="w-3.5 h-3.5 text-amber-300" />
                         <span>
-                          {d.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          {d ? d.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'तिथि उपलब्ध नहीं'}
                         </span>
                       </div>
                     </div>
@@ -263,12 +264,12 @@ const NewsPage = () => {
                 </Badge>
                 <span className="text-xs font-semibold text-[#766A60] flex items-center gap-1">
                   <FiCalendar className="w-3.5 h-3.5 text-[#C85A17]" />
-                  {new Date(selectedArticle.created_at || selectedArticle.createdAt || Date.now()).toLocaleDateString('hi-IN', {
+                  {(selectedArticle.created_at || selectedArticle.createdAt) ? new Date(selectedArticle.created_at || selectedArticle.createdAt).toLocaleDateString('hi-IN', {
                     weekday: 'long',
                     day: 'numeric',
                     month: 'long',
                     year: 'numeric',
-                  })}
+                  }) : 'तिथि उपलब्ध नहीं'}
                 </span>
               </div>
 

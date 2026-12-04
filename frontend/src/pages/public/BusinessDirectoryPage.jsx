@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FiBriefcase, FiSearch, FiPhone, FiMapPin, FiUser } from 'react-icons/fi';
+import { FiBriefcase, FiSearch, FiPhone, FiMapPin } from 'react-icons/fi';
 import { businessAPI } from '../../services/api';
 import { SkeletonCardGrid } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Pagination from '../../components/common/Pagination';
-import Badge from '../../components/common/Badge';
 
 const categories = ['सभी (All)', 'कृषि (Agriculture)', 'व्यापार / दुकान (Business)', 'सेवा / नौकरी (Job / Service)', 'ड्राइविंग / परिवहन (Transport)', 'कारीगरी / कौशल (Skilled)'];
 

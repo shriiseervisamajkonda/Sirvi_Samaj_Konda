@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FiSave, FiMapPin, FiInfo } from 'react-icons/fi';
+import { FiSave, FiMapPin } from 'react-icons/fi';
 import { useForm } from 'react-hook-form';
 import { villageAPI } from '../../services/api';
 import toast from 'react-hot-toast';

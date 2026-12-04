@@ -7,7 +7,6 @@ import {
   FiClock,
   FiGift,
   FiHeart,
-  FiImage,
   FiMapPin,
   FiMessageSquare,
   FiPhone,

@@ -47,18 +47,25 @@ import { protect, authorize, optionalAuth } from './middleware/auth.js';
 
 const app = express();
 
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(helmet());
 app.use(compression());
 
 app.set('trust proxy', 1);
 
-const allowedOrigins = [
-  process.env.CLIENT_URL,
-  'http://localhost:5173',
-  'http://localhost:3000',
-  'http://127.0.0.1:5173',
-  'http://127.0.0.1:3000',
-].filter(Boolean);
+const isProduction = process.env.NODE_ENV === 'production';
+const configuredOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const developmentOrigins = isProduction
+  ? []
+  : [
+      'http://localhost:5173',
+      'http://localhost:3000',
+      'http://127.0.0.1:5173',
+      'http://127.0.0.1:3000',
+    ];
+const allowedOrigins = [...new Set([process.env.CLIENT_URL, ...configuredOrigins, ...developmentOrigins].filter(Boolean))];
 
 app.use(
   cors({
@@ -66,9 +73,7 @@ app.use(
       if (!origin) return callback(null, true);
       if (
         allowedOrigins.includes(origin) ||
-        origin.endsWith('.vercel.app') ||
-        origin.startsWith('http://localhost:') ||
-        origin.startsWith('http://127.0.0.1:')
+        (!isProduction && process.env.ALLOW_VERCEL_PREVIEWS === 'true' && origin.endsWith('.vercel.app'))
       ) {
         return callback(null, true);
       }

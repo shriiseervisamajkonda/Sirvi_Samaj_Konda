@@ -1,10 +1,12 @@
 import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
+import { assertSafeDatabaseWrite } from '../src/utils/databaseSafety.js';
 
 dotenv.config();
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 async function executeNameFix() {
+  assertSafeDatabaseWrite('member-name normalization');
   console.log('=== Starting Member First Name & Last Name Normalization ===');
   const { data: families, error: famErr } = await supabase.from('families').select('id, gotra');
   if (famErr) throw famErr;

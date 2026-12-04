@@ -7,14 +7,9 @@ import {
   FiShield,
   FiAward,
   FiHeart,
-  FiCheckCircle,
-  FiFilter,
-  FiSearch,
   FiPhone,
-  FiMapPin,
-  FiUserCheck,
 } from 'react-icons/fi';
-import { committeeAPI, gramUnitAPI } from '../../services/api';
+import { committeeAPI } from '../../services/api';
 import { supabase } from '../../config/supabase';
 import { useForm } from 'react-hook-form';
 import DataTable from '../../components/common/DataTable';

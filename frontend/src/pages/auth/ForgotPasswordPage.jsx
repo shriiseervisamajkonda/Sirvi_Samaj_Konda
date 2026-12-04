@@ -1,8 +1,30 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiLock, FiPhone, FiArrowLeft, FiClock, FiShield } from 'react-icons/fi';
+import { FiMail, FiArrowLeft, FiShield } from 'react-icons/fi';
+import toast from 'react-hot-toast';
+import { authAPI } from '../../services/api';
 
 const ForgotPasswordPage = () => {
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    try {
+      const response = await authAPI.forgotPassword({ email });
+      setSubmitted(true);
+      toast.success(response.data.message);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'रीसेट लिंक भेजने में त्रुटि हुई');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-white to-blue-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 p-4">
       <motion.div
@@ -12,35 +34,48 @@ const ForgotPasswordPage = () => {
       >
         <div className="text-center mb-6">
           <div className="w-16 h-16 bg-amber-100 dark:bg-amber-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-amber-200">
-            <FiClock className="w-8 h-8 text-[#C85A17]" />
+            <FiMail className="w-8 h-8 text-[#C85A17]" />
           </div>
-          <span className="inline-block px-3 py-1 bg-amber-50 text-[#C85A17] text-xs font-bold rounded-full border border-amber-200 mb-2">
-            सुविधा जल्द उपलब्ध होगी (Coming Soon)
-          </span>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
             पासवर्ड रीसेट (Password Reset)
           </h2>
           <p className="text-gray-500 dark:text-gray-400 text-sm">
-            स्वचालित एसएमएस/ईमेल ओटीपी सुविधा वर्तमान में विकास के अधीन है।
+            अपने पंजीकृत ईमेल पर सुरक्षित रीसेट लिंक प्राप्त करें।
           </p>
         </div>
 
-        <div className="bg-[#FFF8EC] dark:bg-slate-700/50 border border-[#E8DCC8] dark:border-slate-600 rounded-2xl p-5 mb-6 text-sm text-[#2B211B] dark:text-slate-200 space-y-3">
-          <div className="flex items-start gap-2.5">
+        {submitted ? (
+          <div className="bg-[#FFF8EC] dark:bg-slate-700/50 border border-[#E8DCC8] dark:border-slate-600 rounded-2xl p-5 mb-6 text-sm text-[#2B211B] dark:text-slate-200 flex items-start gap-2.5">
             <FiShield className="w-5 h-5 text-[#C85A17] shrink-0 mt-0.5" />
+            <p>यदि यह ईमेल पंजीकृत है, तो एक घंटे के लिए मान्य रीसेट लिंक भेज दिया गया है। कृपया अपना इनबॉक्स और स्पैम फ़ोल्डर जांचें।</p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4 mb-6">
             <div>
-              <p className="font-bold text-[#7A2525] dark:text-amber-400">पासवर्ड कैसे बदलें?</p>
-              <p className="text-xs text-[#766A60] dark:text-slate-300 mt-1">
-                यदि आप अपना पासवर्ड भूल गए हैं, तो कृपया अपने समाज प्रशासक (Admin) अथवा सचिव से संपर्क कर अपना पासवर्ड रीसेट करवाएं।
-              </p>
+              <label htmlFor="forgot-email" className="block text-sm font-semibold text-gray-700 dark:text-slate-200 mb-1.5">
+                पंजीकृत ईमेल (Registered Email)
+              </label>
+              <input
+                id="forgot-email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                inputMode="email"
+                required
+                className="w-full px-4 py-3 border border-gray-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 dark:text-white focus:outline-none focus:border-[#C85A17]"
+              />
             </div>
-          </div>
-
-          <div className="flex items-center gap-2 pt-2 border-t border-[#E8DCC8] dark:border-slate-600 text-xs text-[#766A60] dark:text-slate-300">
-            <FiPhone className="w-4 h-4 text-[#C85A17]" />
-            <span>समिति संपर्क: श्री सीरवी समाज कोणदा कार्यालय</span>
-          </div>
-        </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              {loading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+              रीसेट लिंक भेजें
+            </button>
+          </form>
+        )}
 
         <div className="space-y-3">
           <Link

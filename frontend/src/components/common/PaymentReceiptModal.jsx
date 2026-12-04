@@ -1,13 +1,12 @@
-import React, { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import {
   FiPrinter, FiX, FiShare2, FiDownload,
   FiFileText, FiCalendar, FiTag, FiUser, FiUsers,
-  FiHome, FiBookmark, FiCreditCard, FiLink, FiMessageSquare,
+  FiHome, FiBookmark, FiLink, FiMessageSquare,
   FiEdit2, FiCheck, FiRotateCcw
 } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 import { numberToHindiWords, numberToEnglishWords } from '../../utils/numberToHindiWords';
-import { downloadReceiptAsPDF } from '../../utils/receiptDownloader';
 
 const purposeMap = {
   annual_chanda: 'वार्षिक सामाजिक चंदा',
@@ -64,7 +63,7 @@ const PaymentReceiptModal = ({ isOpen, onClose, donation }) => {
 
   const currentYear = new Date().getFullYear();
   const financialYear = donation.financial_year || currentYear;
-  const receiptNo = donation.receipt_number || `KONDA-${financialYear}-${Date.now().toString().slice(-4)}`;
+  const receiptNo = donation.receipt_number || 'रसीद क्रमांक उपलब्ध नहीं';
 
   const dateObj = donation.payment_date 
     ? new Date(donation.payment_date) 
@@ -107,7 +106,7 @@ const PaymentReceiptModal = ({ isOpen, onClose, donation }) => {
   const rawPurpose = purposeMap[donation.purpose] || donation.purpose || 'प्रतिभा सम्मान';
   const purposeName = rawPurpose.includes(String(financialYear)) ? rawPurpose : `${rawPurpose} (${financialYear})`;
   const paymentMode = paymentModeMap[donation.payment_mode] || donation.payment_mode || 'UPI';
-  const utrNumber = donation.transaction_id || donation.utr || donation.reference_id || `UPI${financialYear}${Date.now().toString().slice(-6)}`;
+  const utrNumber = donation.transaction_id || donation.utr || donation.reference_id || 'उपलब्ध नहीं';
   const remarks = donation.notes || donation.remarks || `${rawPurpose} हेतु सहयोग राशि`;
 
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=0&data=${encodeURIComponent(`https://www.seervisamajkonda.com/verify?receipt=${receiptNo}`)}`;
@@ -124,6 +123,7 @@ const PaymentReceiptModal = ({ isOpen, onClose, donation }) => {
     setIsEditingAdmin(false);
     setDownloading(true);
     try {
+      const { downloadReceiptAsPDF } = await import('../../utils/receiptDownloader');
       const receiptPayload = {
         ...donation,
         created_by_name: adminName,

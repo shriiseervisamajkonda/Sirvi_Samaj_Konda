@@ -119,7 +119,8 @@ const WomenCommitteeAdminPage = () => {
 
       // Sync members to Supabase DB
       if (Array.isArray(data.members)) {
-        for (const member of data.members) {
+        const syncedMembers = [...data.members];
+        for (const [index, member] of data.members.entries()) {
           if (member.name && member.name.trim() && !member.name.includes('यहाँ दर्ज')) {
             const payload = {
               name: member.name.trim(),
@@ -137,11 +138,13 @@ const WomenCommitteeAdminPage = () => {
             } else {
               const res = await committeeAPI.create(payload).catch(() => null);
               if (res?.data?.data?.id) {
-                member.dbId = res.data.data.id;
+                syncedMembers[index] = { ...member, dbId: res.data.data.id };
               }
             }
           }
         }
+        setData((previous) => ({ ...previous, members: syncedMembers }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, members: syncedMembers }));
       }
 
       toast.success('सभी परिवर्तन सफलतापूर्वक डेटाबेस में सेव कर दिए गए हैं।');

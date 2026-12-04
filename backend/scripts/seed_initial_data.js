@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { supabase } from '../src/config/supabase.js';
+import { assertSafeDatabaseWrite } from '../src/utils/databaseSafety.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -9,6 +10,7 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 async function seedData() {
+  assertSafeDatabaseWrite('initial sample-data seed');
   console.log('Starting Initial Database Seed for Shri Seervi Samaj Konda...');
 
   try {

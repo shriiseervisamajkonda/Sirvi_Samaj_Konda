@@ -17,6 +17,8 @@ export const TABLE_ALLOWED_COLUMNS = {
   documents: ['title', 'description', 'file_url', 'file_type', 'category', 'status', 'downloads_count', 'uploaded_by'],
   village_information: ['community_name_en', 'community_name_hi', 'village_en', 'village_hi', 'tehsil_en', 'tehsil_hi', 'district_en', 'district_hi', 'state_en', 'state_hi', 'pin_code', 'country_en', 'country_hi', 'history_en', 'history_hi', 'spiritual_seat_en', 'spiritual_seat_hi', 'emergency_contacts', 'known_gotras'],
   activity_logs: ['user_id', 'user_name', 'user_role', 'action', 'module', 'target_id', 'details', 'ip_address'],
+  gram_units: ['name', 'village', 'tehsil', 'district', 'state', 'total_households', 'total_population', 'established_year', 'description'],
+  gram_unit_members: ['gram_unit_id', 'name', 'designation', 'category', 'phone', 'village', 'order_priority', 'is_active'],
 };
 
 export const normalizePayload = (tableName, rawBody = {}) => {

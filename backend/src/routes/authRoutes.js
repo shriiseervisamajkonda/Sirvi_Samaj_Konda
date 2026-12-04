@@ -8,6 +8,7 @@ import {
   unlinkGoogle,
   getMe,
   forgotPassword,
+  resetPassword,
   sendOTP,
   verifyOTP,
   updatePassword,
@@ -24,6 +25,7 @@ router.post('/google-login', googleLogin);
 router.post('/link-google-oauth', protect, linkGoogleOAuth);
 router.post('/unlink-google', protect, unlinkGoogle);
 router.post('/forgot-password', forgotPassword);
+router.put('/reset-password/:token', resetPassword);
 router.post('/send-otp', sendOTP);
 router.post('/verify-otp', verifyOTP);
 router.get('/me', protect, getMe);

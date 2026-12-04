@@ -2,12 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import {
-  FiUsers, FiCalendar, FiBook, FiBriefcase, FiDroplet, FiHeart,
+  FiUsers, FiCalendar, FiBook, FiHeart,
   FiArrowRight, FiMapPin, FiPhone, FiChevronRight,
   FiAward, FiShield, FiUserCheck, FiFlag, FiCheckCircle,
 } from 'react-icons/fi';
 import { dashboardAPI, newsAPI, eventAPI, committeeAPI, gramUnitAPI, villageAPI } from '../../services/api';
-import { SkeletonHomePage } from '../../components/common/Skeleton';
 import LazyImage from '../../components/common/LazyImage';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
@@ -1136,7 +1135,9 @@ const HomePage = () => {
                           {item.content?.replace(/<[^>]*>/g, '') || item.excerpt}
                         </p>
                         <p className="text-[#C85A17] text-xs mt-2 font-bold">
-                          {new Date(item.created_at || item.createdAt || Date.now()).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          {(item.created_at || item.createdAt)
+                            ? new Date(item.created_at || item.createdAt).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                            : 'तिथि उपलब्ध नहीं'}
                         </p>
                       </div>
                     </motion.div>
@@ -1188,10 +1189,14 @@ const HomePage = () => {
                       <div className="w-11 h-11 sm:w-14 sm:h-14 bg-gradient-to-br from-[#7A2525] to-[#C85A17] rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-md">
                         <div className="text-center text-white">
                           <p className="text-base sm:text-lg font-black leading-none">
-                            {new Date(event.start_date || event.startDate || event.date || Date.now()).getDate()}
+                            {(event.start_date || event.startDate || event.date)
+                              ? new Date(event.start_date || event.startDate || event.date).getDate()
+                              : '—'}
                           </p>
                           <p className="text-[10px] text-orange-200 font-bold uppercase mt-0.5">
-                            {new Date(event.start_date || event.startDate || event.date || Date.now()).toLocaleString('hi-IN', { month: 'short' })}
+                            {(event.start_date || event.startDate || event.date)
+                              ? new Date(event.start_date || event.startDate || event.date).toLocaleString('hi-IN', { month: 'short' })
+                              : ''}
                           </p>
                         </div>
                       </div>

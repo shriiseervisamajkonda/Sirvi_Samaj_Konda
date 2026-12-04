@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { FiUploadCloud, FiImage, FiTrash2, FiCheck, FiLink, FiRefreshCw } from 'react-icons/fi';
+import { FiUploadCloud, FiTrash2, FiCheck, FiLink, FiRefreshCw } from 'react-icons/fi';
 import { uploadAPI } from '../../services/api';
 import toast from 'react-hot-toast';
 

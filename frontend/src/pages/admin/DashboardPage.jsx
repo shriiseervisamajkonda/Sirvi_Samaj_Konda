@@ -17,17 +17,13 @@ import {
 import {
   FiUsers,
   FiBook,
-  FiBriefcase,
   FiDroplet,
   FiCalendar,
   FiFileText,
-  FiDollarSign,
   FiActivity,
   FiTrendingUp,
   FiArrowRight,
   FiShield,
-  FiHeart,
-  FiPlus,
   FiLayers,
 } from 'react-icons/fi';
 import { dashboardAPI, activityLogAPI } from '../../services/api';
@@ -304,12 +300,12 @@ const DashboardPage = () => {
                       में {log.action} किया।
                     </p>
                     <p className="text-xs text-[#766A60] font-medium mt-0.5">
-                      {new Date(log.created_at || log.createdAt || Date.now()).toLocaleString('hi-IN', {
+                      {(log.created_at || log.createdAt) ? new Date(log.created_at || log.createdAt).toLocaleString('hi-IN', {
                         day: 'numeric',
                         month: 'short',
                         hour: '2-digit',
                         minute: '2-digit',
-                      })}
+                      }) : 'समय उपलब्ध नहीं'}
                     </p>
                   </div>
                 </div>

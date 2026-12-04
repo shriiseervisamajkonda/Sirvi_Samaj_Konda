@@ -1,5 +1,4 @@
-import React from 'react';
-import { FiAlertCircle, FiCheck } from 'react-icons/fi';
+import { FiAlertCircle } from 'react-icons/fi';
 
 /**
  * Standard Form Section Divider & Title

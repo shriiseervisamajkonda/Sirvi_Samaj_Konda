@@ -1,18 +1,27 @@
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { supabase, isSupabaseConfigured } from '../config/supabase.js';
 import { asyncHandler } from '../middleware/validate.js';
+import { sendPasswordResetEmail } from '../utils/emailService.js';
 
-// Password Policy: Minimum 4 characters (allows default format and custom user passwords)
+// Initial admin-generated credentials may use the documented default formula, but
+// every user-selected password must satisfy this policy.
 export const validatePasswordPolicy = (pwd) => {
   if (!pwd || typeof pwd !== 'string') {
     return 'पासवर्ड आवश्यक है (Password is required)';
   }
-  if (pwd.trim().length < 4) {
-    return 'पासवर्ड कम से कम 4 अक्षर का होना चाहिए (Password must be at least 4 characters)';
+  if (pwd.trim().length < 8) {
+    return 'पासवर्ड कम से कम 8 अक्षर का होना चाहिए (Password must be at least 8 characters)';
+  }
+  if (!/[a-z]/.test(pwd) || !/[A-Z]/.test(pwd) || !/\d/.test(pwd) || !/[^A-Za-z0-9]/.test(pwd)) {
+    return 'पासवर्ड में छोटा अक्षर, बड़ा अक्षर, संख्या और विशेष चिन्ह होना चाहिए (Password must include lowercase, uppercase, number, and special character)';
   }
   return null;
 };
+
+const passwordFingerprint = (passwordHash) =>
+  crypto.createHash('sha256').update(passwordHash).digest('hex');
 
 // Helper to generate access & refresh tokens
 const generateTokens = (user) => {
@@ -381,18 +390,100 @@ export const getMe = asyncHandler(async (req, res) => {
   });
 });
 
-// POST /api/auth/forgot-password (Honest Coming Soon state)
-export const forgotPassword = asyncHandler(async (_req, res) => {
-  res.status(200).json({
-    success: false,
-    code: 'FEATURE_COMING_SOON',
-    message: 'पासवर्ड रीसेट एवं ओटीपी सुविधा शीघ्र ही उपलब्ध होगी (Coming Soon)। कृपया पासवर्ड रीसेट के लिए अपने समाज प्रशासक से संपर्क करें।',
-  });
+// POST /api/auth/forgot-password
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const genericResponse = {
+    success: true,
+    message: 'यदि यह ईमेल पंजीकृत है, तो पासवर्ड रीसेट लिंक भेज दिया गया है। (If this email is registered, a reset link has been sent.)',
+  };
+
+  if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+    return res.status(400).json({ success: false, message: 'कृपया वैध ईमेल दर्ज करें (Please enter a valid email)' });
+  }
+
+  const { data: user } = await supabase
+    .from('users')
+    .select('id, name, email, password_hash, is_active')
+    .ilike('email', email)
+    .maybeSingle();
+
+  // Always return the same response for unknown/inactive accounts to prevent
+  // attackers from discovering which email addresses are registered.
+  if (!user?.is_active || !user.password_hash) {
+    return res.json(genericResponse);
+  }
+
+  const token = jwt.sign(
+    {
+      id: user.id,
+      purpose: 'password-reset',
+      passwordFingerprint: passwordFingerprint(user.password_hash),
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: '1h' },
+  );
+
+  try {
+    await sendPasswordResetEmail(user, token);
+  } catch (error) {
+    // Do not reveal account existence or email-provider details to the caller.
+    console.error('Password reset email delivery failed:', error.message);
+  }
+  return res.json(genericResponse);
+});
+
+// PUT /api/auth/reset-password/:token
+export const resetPassword = asyncHandler(async (req, res) => {
+  const { token } = req.params;
+  const newPassword = String(req.body?.password || '').trim();
+  const passwordError = validatePasswordPolicy(newPassword);
+  if (passwordError) {
+    return res.status(400).json({ success: false, message: passwordError });
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return res.status(400).json({ success: false, message: 'रीसेट लिंक अमान्य या समाप्त हो गया है (Reset link is invalid or expired)' });
+  }
+
+  if (decoded.purpose !== 'password-reset' || !decoded.id || !decoded.passwordFingerprint) {
+    return res.status(400).json({ success: false, message: 'अमान्य पासवर्ड रीसेट लिंक (Invalid password reset link)' });
+  }
+
+  const { data: user } = await supabase
+    .from('users')
+    .select('id, password_hash, is_active')
+    .eq('id', decoded.id)
+    .maybeSingle();
+
+  if (!user?.is_active || !user.password_hash || passwordFingerprint(user.password_hash) !== decoded.passwordFingerprint) {
+    return res.status(400).json({ success: false, message: 'रीसेट लिंक अमान्य या पहले उपयोग हो चुका है (Reset link is invalid or has already been used)' });
+  }
+
+  const isSameAsOld = await bcrypt.compare(newPassword, user.password_hash);
+  if (isSameAsOld) {
+    return res.status(400).json({ success: false, message: 'नया पासवर्ड पुराने पासवर्ड से अलग होना चाहिए (New password must be different)' });
+  }
+
+  const newHash = await bcrypt.hash(newPassword, 10);
+  const { error } = await supabase
+    .from('users')
+    .update({ password_hash: newHash, must_change_password: false, updated_at: new Date().toISOString() })
+    .eq('id', user.id);
+
+  if (error) {
+    return res.status(500).json({ success: false, message: 'पासवर्ड अपडेट नहीं हो सका (Could not update password)' });
+  }
+
+  return res.json({ success: true, message: 'पासवर्ड सफलतापूर्वक रीसेट हो गया है (Password reset successfully)' });
 });
 
 // POST /api/auth/send-otp (Honest Coming Soon state)
 export const sendOTP = asyncHandler(async (_req, res) => {
-  res.status(200).json({
+  res.status(501).json({
     success: false,
     code: 'FEATURE_COMING_SOON',
     message: 'एसएमएस/ईमेल ओटीपी सेवा शीघ्र ही उपलब्ध होगी (Coming Soon)।',
@@ -401,7 +492,7 @@ export const sendOTP = asyncHandler(async (_req, res) => {
 
 // POST /api/auth/verify-otp (Honest Coming Soon state)
 export const verifyOTP = asyncHandler(async (_req, res) => {
-  res.status(200).json({
+  res.status(501).json({
     success: false,
     code: 'FEATURE_COMING_SOON',
     message: 'ओटीपी सत्यापन सेवा शीघ्र ही उपलब्ध होगी (Coming Soon)।',

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { FiFileText, FiPrinter, FiShare2, FiDollarSign, FiSearch, FiCalendar, FiCheckCircle, FiInbox, FiUser, FiHome, FiLogOut, FiShield } from 'react-icons/fi';
+import { FiPrinter, FiShare2, FiSearch, FiCheckCircle, FiUser, FiLogOut } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { donationAPI } from '../../services/api';

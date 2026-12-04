@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FiCalendar, FiMapPin, FiClock, FiUsers, FiCheckCircle, FiArrowRight, FiTag } from 'react-icons/fi';
+import { FiCalendar, FiMapPin, FiClock, FiArrowRight } from 'react-icons/fi';
 import { eventAPI } from '../../services/api';
 import { SkeletonCardGrid } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
@@ -26,8 +26,9 @@ const getEventImage = (event) => {
 };
 
 const EventCard = ({ event, onRegister }) => {
-  const eventDate = new Date(event.start_date || event.startDate || event.event_date || event.date || Date.now());
-  const isPast = event.event_type === 'past' || eventDate < new Date();
+  const eventDateValue = event.start_date || event.startDate || event.event_date || event.date;
+  const eventDate = eventDateValue ? new Date(eventDateValue) : null;
+  const isPast = event.event_type === 'past';
   const imgSrc = getEventImage(event);
 
   return (
@@ -55,7 +56,7 @@ const EventCard = ({ event, onRegister }) => {
         <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-2xl border border-[#E8DCC8] shadow-md flex items-center gap-1.5 text-xs font-extrabold text-[#7A2525]">
           <FiCalendar className="w-3.5 h-3.5 text-[#C85A17]" />
           <span>
-            {eventDate.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+            {eventDate ? eventDate.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'तिथि उपलब्ध नहीं'}
           </span>
         </div>
 

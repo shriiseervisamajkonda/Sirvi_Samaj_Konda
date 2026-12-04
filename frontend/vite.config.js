@@ -24,7 +24,18 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000,
     modulePreload: {
       resolveDependencies(_filename, deps) {
-        return deps.filter((dep) => !dep.includes('vendor-charts') && !dep.includes('vendor-swiper') && !dep.includes('vendor-lightbox'));
+        return deps.filter((dep) =>
+          ![
+            'vendor-charts',
+            'vendor-swiper',
+            'vendor-lightbox',
+            'vendor-pdf',
+            'vendor-canvas',
+            'vendor-svg',
+            'vendor-sanitize',
+            'vendor-compression',
+          ].some((chunk) => dep.includes(chunk)),
+        );
       },
     },
     rollupOptions: {
@@ -45,6 +56,21 @@ export default defineConfig({
             }
             if (id.includes('framer-motion')) {
               return 'vendor-motion';
+            }
+            if (id.includes('/jspdf/')) {
+              return 'vendor-pdf';
+            }
+            if (id.includes('html2canvas')) {
+              return 'vendor-canvas';
+            }
+            if (id.includes('/canvg/')) {
+              return 'vendor-svg';
+            }
+            if (id.includes('/dompurify/')) {
+              return 'vendor-sanitize';
+            }
+            if (id.includes('/fflate/')) {
+              return 'vendor-compression';
             }
             if (id.includes('react-icons')) {
               return 'vendor-icons';

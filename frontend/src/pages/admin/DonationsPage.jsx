@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { FiDollarSign, FiPlus, FiSearch, FiCheckCircle, FiFileText, FiPrinter, FiDownload, FiUser, FiCalendar, FiCreditCard, FiTrash2, FiEdit2 } from 'react-icons/fi';
+import { FiPlus, FiFileText, FiUser, FiCreditCard, FiTrash2, FiEdit2 } from 'react-icons/fi';
 import { useForm } from 'react-hook-form';
 import { donationAPI, familyAPI } from '../../services/api';
 import DataTable from '../../components/common/DataTable';

@@ -6,17 +6,13 @@ import {
   FiAward,
   FiMapPin,
   FiUsers,
-  FiUser,
   FiPhone,
   FiGrid,
   FiList,
   FiCheckCircle,
-  FiDownload,
-  FiBookmark,
 } from 'react-icons/fi';
 import { studentAPI } from '../../services/api';
 import DataTable from '../../components/common/DataTable';
-import Badge from '../../components/common/Badge';
 import { SkeletonCardGrid } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Pagination from '../../components/common/Pagination';

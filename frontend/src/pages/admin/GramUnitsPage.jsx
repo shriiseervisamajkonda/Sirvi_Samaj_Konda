@@ -9,7 +9,6 @@ import {
   FiCalendar,
   FiMapPin,
   FiSave,
-  FiCheck,
 } from 'react-icons/fi';
 import { useForm } from 'react-hook-form';
 import DataTable from '../../components/common/DataTable';
