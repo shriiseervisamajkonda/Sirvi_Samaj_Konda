@@ -222,7 +222,7 @@ const AdminLayout = () => {
 
             <div>
               <span className="text-xs font-extrabold text-[#C85A17] uppercase tracking-wider block">
-                प्रशासन पोर्टल • {new Date().toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                समाजिक पोर्टल • {new Date().toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
               </span>
               <h2 className="text-lg sm:text-xl font-black text-[#2B211B] leading-none mt-0.5">
                 {currentSection}
