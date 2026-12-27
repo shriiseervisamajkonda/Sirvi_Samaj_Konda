@@ -134,10 +134,10 @@ const DashboardPage = () => {
           </div>
           <div className="flex-1 min-w-0 text-center sm:text-left">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-xs font-bold uppercase tracking-wider mb-3 text-amber-200">
-              <FiShield className="w-3.5 h-3.5" /> श्री सिर्वी समाज कोणदा • केंद्रीय प्रशासन
+              <FiShield className="w-3.5 h-3.5" /> श्री सिर्वी समाज कोणदा • समाजिक पोर्टल
             </div>
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight mb-2">
-              प्रशासन नियंत्रण डैशबोर्ड
+              समाजिक पोर्टल नियंत्रण डैशबोर्ड
             </h1>
             <p className="text-sm sm:text-base text-white/80 font-medium leading-relaxed">
               गाँव, समितियाँ, सकल पंच, ग्राम इकाई, परिवार निर्देशिका, वित्तीय लेखा-जोखा एवं संपूर्ण सामाजिक गतिविधियों का एकीकृत प्रबंधन।
@@ -279,7 +279,7 @@ const DashboardPage = () => {
               सुरक्षा एवं लॉग्स
             </span>
             <h3 className="text-lg font-black text-[#2B211B] flex items-center gap-2 mt-0.5">
-              <FiActivity className="w-5 h-5 text-[#C85A17]" /> हालिया प्रशासनिक गतिविधियाँ
+              <FiActivity className="w-5 h-5 text-[#C85A17]" /> हालिया समाजिक पोर्टल गतिविधियाँ
             </h3>
           </div>
           <Link

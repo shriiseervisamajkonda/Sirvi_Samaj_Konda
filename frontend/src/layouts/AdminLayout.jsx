@@ -70,7 +70,7 @@ const navigationGroups = [
     ],
   },
   {
-    groupTitle: 'प्रशासन एवं सेटिंग्स',
+    groupTitle: 'समाजिक पोर्टल एवं सेटिंग्स',
     items: [
       { label: 'मेरी प्रोफ़ाइल (My Profile)', path: '/admin/profile', icon: FiUser },
       { label: 'उपयोगकर्ता व रोल्स (Users)', path: '/admin/users', icon: FiUsers },
@@ -98,7 +98,7 @@ const AdminLayout = () => {
       const match = group.items.find((item) => item.path === location.pathname);
       if (match) return match.label;
     }
-    return 'प्रशासन नियंत्रण केंद्र';
+    return 'समाजिक पोर्टल नियंत्रण केंद्र';
   }, [location.pathname]);
 
   return (
@@ -128,7 +128,7 @@ const AdminLayout = () => {
                   श्री सिर्वी समाज कोणदा
                 </p>
                 <p className="text-[11px] font-bold text-[#C85A17] tracking-wider uppercase mt-1">
-                  प्रशासन पैनल
+                  समाजिक पोर्टल
                 </p>
               </div>
             </Link>
