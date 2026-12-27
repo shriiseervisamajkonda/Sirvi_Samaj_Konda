@@ -28,6 +28,7 @@ import {
 } from 'react-icons/fi';
 import { dashboardAPI, activityLogAPI } from '../../services/api';
 import { SkeletonDashboard } from '../../components/common/Skeleton';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 
 const CHART_COLORS = ['#7A2525', '#C85A17', '#C9A44C', '#2B211B', '#8C3D2B', '#E5A93C'];
 
@@ -74,6 +75,7 @@ const StatCard = ({ title, value, icon: Icon, link, badge }) => (
 );
 
 const DashboardPage = () => {
+  const { logoUrl } = useSiteSettings();
   const [statsData, setStatsData] = useState(null);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -121,16 +123,26 @@ const DashboardPage = () => {
     <div className="space-y-8 text-[#2B211B]">
       {/* Welcome Banner */}
       <div className="relative overflow-hidden bg-gradient-to-br from-[#7A2525] via-[#8C2C1D] to-[#C85A17] rounded-3xl p-6 sm:p-10 text-white shadow-xl">
-        <div className="relative z-10 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-xs font-bold uppercase tracking-wider mb-3 text-amber-200">
-            <FiShield className="w-3.5 h-3.5" /> श्री सिर्वी समाज कोणदा • केंद्रीय प्रशासन
+        <div className="relative z-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+          <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-3xl overflow-hidden bg-white p-2 shadow-2xl border-2 border-amber-300/60 shrink-0 flex items-center justify-center">
+            <img
+              src={logoUrl || '/Logo.webp'}
+              alt="श्री सिर्वी समाज कोणदा लोगो"
+              className="w-full h-full object-contain"
+              onError={(e) => { e.currentTarget.src = '/Logo.webp'; }}
+            />
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight mb-2">
-            प्रशासन नियंत्रण डैशबोर्ड
-          </h1>
-          <p className="text-sm sm:text-base text-white/80 font-medium leading-relaxed">
-            गाँव, समितियाँ, सकल पंच, ग्राम इकाई, परिवार निर्देशिका, वित्तीय लेखा-जोखा एवं संपूर्ण सामाजिक गतिविधियों का एकीकृत प्रबंधन।
-          </p>
+          <div className="flex-1 min-w-0 text-center sm:text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-xs font-bold uppercase tracking-wider mb-3 text-amber-200">
+              <FiShield className="w-3.5 h-3.5" /> श्री सिर्वी समाज कोणदा • केंद्रीय प्रशासन
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight mb-2">
+              प्रशासन नियंत्रण डैशबोर्ड
+            </h1>
+            <p className="text-sm sm:text-base text-white/80 font-medium leading-relaxed">
+              गाँव, समितियाँ, सकल पंच, ग्राम इकाई, परिवार निर्देशिका, वित्तीय लेखा-जोखा एवं संपूर्ण सामाजिक गतिविधियों का एकीकृत प्रबंधन।
+            </p>
+          </div>
         </div>
 
         {/* Decorative Watermark */}
